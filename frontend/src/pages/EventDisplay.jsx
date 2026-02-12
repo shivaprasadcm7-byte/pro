@@ -192,6 +192,13 @@ const EventDisplay = () => {
                             <p>{event.description}</p>
                         </div>
 
+                        {event.prizes && (
+                            <div className="event-description" style={{ marginTop: '30px' }}>
+                                <h2>Prizes & Rewards</h2>
+                                <p style={{ whiteSpace: 'pre-wrap' }}>{event.prizes}</p>
+                            </div>
+                        )}
+
                         <div className="event-type-badge">
                             <span className={`type-badge ${event.eventType}`}>
                                 {event.eventType === "online" && "🌐 Online Event"}

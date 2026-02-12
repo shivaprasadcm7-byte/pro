@@ -21,6 +21,7 @@ const OrganizerCreateEvent = () => {
     eventType: "offline",
     duration: "",
     teamSizeLimit: 4,
+    prizes: "",
   });
 
   const [image, setImage] = useState(null);
@@ -89,6 +90,7 @@ const OrganizerCreateEvent = () => {
         image: imageUrl,
         popularity: 50,
         teamSizeLimit: formData.teamSizeLimit,
+        prizes: formData.prizes,
       };
 
       await eventService.createEvent(eventData);
@@ -279,6 +281,18 @@ const OrganizerCreateEvent = () => {
                     className="form-control"
                     value={formData.description}
                     onChange={handleChange}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Prizes & Awards</label>
+                  <textarea
+                    name="prizes"
+                    placeholder="List the prizes and awards for this event..."
+                    className="form-control"
+                    value={formData.prizes || ""}
+                    onChange={handleChange}
+                    style={{ minHeight: '100px' }}
                   />
                 </div>
               </div>

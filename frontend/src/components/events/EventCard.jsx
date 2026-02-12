@@ -43,6 +43,27 @@ const EventCard = ({ event, onClick, onSave, isSaved, isFeatured }) => {
         </div>
       </div>
 
+      {/* Prizes Badge */}
+      {event.prizes && (
+        <div className="event-prizes-badge" style={{
+          position: 'absolute',
+          top: '10px',
+          right: '10px',
+          background: 'linear-gradient(135deg, #FFD700, #FFA500)',
+          color: 'white',
+          padding: '4px 8px',
+          borderRadius: '12px',
+          fontSize: '12px',
+          fontWeight: 'bold',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '4px',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+        }}>
+          <span>🏆</span> Prizes
+        </div>
+      )}
+
       {/* Card Content */}
       <div className="event-card-content">
         {/* Type Badge */}

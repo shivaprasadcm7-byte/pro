@@ -192,7 +192,6 @@ router.post(
             body('userId').notEmpty().withMessage('User ID is required'),
             body('eventId').notEmpty().withMessage('Event ID is required'),
             body('type').isIn(['certification', 'prize', 'achievement']).withMessage('Invalid achievement type'),
-            body('title').trim().notEmpty().withMessage('Title is required'),
         ],
     ],
     async (req, res) => {
@@ -239,6 +238,8 @@ router.post(
                 if (position === 1) calculatedPoints = 50;
                 else if (position === 2) calculatedPoints = 30;
                 else if (position === 3) calculatedPoints = 20;
+                else if (position === 4) calculatedPoints = 15;
+                else if (position === 5) calculatedPoints = 10;
             } else if (type === 'certification') {
                 calculatedPoints = 15;
             }
@@ -250,6 +251,8 @@ router.post(
                 title,
                 description: description || '',
                 position: type === 'prize' ? position : undefined,
+                date,
+                image: req.body.image,
                 issuedBy: req.user.id,
                 points: calculatedPoints,
             });
@@ -290,7 +293,7 @@ router.put('/:id', protect, authorize('organizer'), validateObjectId('id'), asyn
 
         achievement = await Achievement.findByIdAndUpdate(
             req.params.id,
-            { title, description, position, points },
+            { title, description, position, points, image: req.body.image },
             { new: true, runValidators: true }
         )
             .populate('user', 'name email')

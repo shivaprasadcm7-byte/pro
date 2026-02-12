@@ -24,6 +24,10 @@ const eventSchema = new mongoose.Schema(
         location: {
             type: String,
         },
+        prizes: {
+            type: String,
+            default: '',
+        },
         price: {
             type: String,
             required: [true, 'Please add a price'],

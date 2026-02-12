@@ -111,13 +111,7 @@ const Achivements = () => {
                             <div className="stat-number">{stats.prizes}</div>
                             <div className="stat-label">Prizes Won</div>
                         </div>
-                        <div className="stat-card">
-                            <div className="stat-icon">
-                                <i className="fas fa-medal"></i>
-                            </div>
-                            <div className="stat-number">{stats.totalPoints}</div>
-                            <div className="stat-label">Points Earned</div>
-                        </div>
+
                     </div>
                 </div>
             </section>

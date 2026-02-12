@@ -120,6 +120,7 @@ router.post(
                 capacity,
                 eventType,
                 teamSizeLimit: parseInt(req.body.teamSizeLimit) || 4,
+                prizes: req.body.prizes,
                 organizer: req.user.id,  // Always set from authenticated user
             };
 
@@ -153,7 +154,7 @@ router.put('/:id', protect, authorize('organizer'), validateObjectId('id'), asyn
         }
 
         // Whitelist allowed update fields — prevents overwriting organizer, registrationCount, etc.
-        const allowedFields = ['title', 'date', 'image', 'description', 'location', 'price', 'category', 'duration', 'capacity', 'eventType', 'teamSizeLimit'];
+        const allowedFields = ['title', 'date', 'image', 'description', 'location', 'price', 'category', 'duration', 'capacity', 'eventType', 'teamSizeLimit', 'prizes'];
         const updateData = {};
         for (const field of allowedFields) {
             if (req.body[field] !== undefined) {
