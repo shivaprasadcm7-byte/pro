@@ -2,9 +2,19 @@ import api from './api';
 
 const registrationService = {
     // Register for an event
-    registerForEvent: async (eventId) => {
+    registerForEvent: async (eventId, userData = {}) => {
         try {
-            const response = await api.post('/registrations', { eventId });
+            const response = await api.post('/registrations', { eventId, ...userData });
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || error;
+        }
+    },
+
+    // Verify registration token
+    verifyRegistration: async (token) => {
+        try {
+            const response = await api.post('/registrations/verify', { token });
             return response.data;
         } catch (error) {
             throw error.response?.data || error;

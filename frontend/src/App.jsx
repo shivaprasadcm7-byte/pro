@@ -18,6 +18,9 @@ import PricingPage from "./pages/PricingPage";
 import BlogPage from "./pages/BlogPage";
 import StudentDashboard from "./pages/StudentDashboard";
 import OrganizerDashboard from "./pages/OrganizerDashboard";
+import EventRegistrationPage from "./pages/EventRegistrationPage";
+import NotificationPage from "./pages/NotificationPage";
+import VerificationPage from "./pages/VerificationPage";
 
 
 const App = () => {
@@ -43,6 +46,9 @@ const App = () => {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/student/dashboard" element={<StudentDashboard />} />
           <Route path="/organizer/dashboard" element={<OrganizerDashboard />} />
+          <Route path="/event/:id/register" element={<EventRegistrationPage />} />
+          <Route path="/notifications" element={<NotificationPage />} />
+          <Route path="/verify-registration/:token" element={<VerificationPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

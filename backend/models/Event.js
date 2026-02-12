@@ -58,6 +58,11 @@ const eventSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        teamSizeLimit: {
+            type: Number,
+            default: 4,
+            min: [1, 'Team size must be at least 1'],
+        },
     },
     {
         timestamps: true,

@@ -207,11 +207,11 @@ const EventDisplay = () => {
                             </div>
 
                             <button
-                                onClick={handleRegister}
+                                onClick={() => navigate(`/event/${id}/register`)}
                                 className={`register-btn ${isRegistered ? "registered" : ""}`}
-                                disabled={registering}
+                                disabled={registering || isRegistered}
                             >
-                                {registering ? "Processing..." : isRegistered ? "✓ Registered" : "Register Now"}
+                                {isRegistered ? "✓ Registered" : "Register Now"}
                             </button>
                         </div>
                     </div>

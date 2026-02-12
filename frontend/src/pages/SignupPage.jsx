@@ -7,7 +7,7 @@ import "./Auth.css";
 
 const SignupPage = () => {
   const navigate = useNavigate();
-  const { signup } = useAuth();
+  const { signup, signupAsStudent, signupAsOrganizer } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -25,18 +25,42 @@ const SignupPage = () => {
     e.preventDefault();
     setError("");
 
-    if (formData.password.length < 6) {
-      setError("Password must be at least 6 characters");
+    // Validate password matches backend requirements
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
+    if (!/[A-Z]/.test(formData.password)) {
+      setError("Password must contain at least one uppercase letter");
+      return;
+    }
+    if (!/[a-z]/.test(formData.password)) {
+      setError("Password must contain at least one lowercase letter");
+      return;
+    }
+    if (!/\d/.test(formData.password)) {
+      setError("Password must contain at least one number");
       return;
     }
 
     setLoading(true);
 
     try {
-      await signup(formData);
-      navigate("/events");
+      // Actually, let's just use the destructured values from top level
+      if (formData.role === 'organizer') {
+        await signupAsOrganizer(formData);
+        navigate("/organizer/manage-prizes");
+      } else {
+        await signupAsStudent(formData);
+        navigate("/events");
+      }
     } catch (err) {
-      setError(err.message || "Signup failed. Please try again.");
+      // Handle validation errors array from backend
+      if (err.errors && Array.isArray(err.errors)) {
+        setError(err.errors.map(e => e.msg).join('. '));
+      } else {
+        setError(err.message || "Signup failed. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -115,7 +139,7 @@ const SignupPage = () => {
                 type="password"
                 name="password"
                 className="auth-input"
-                placeholder="Create a password (min 6 characters)"
+                placeholder="Min 8 chars, uppercase, lowercase & number"
                 value={formData.password}
                 onChange={handleChange}
                 required

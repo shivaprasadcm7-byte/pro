@@ -21,6 +21,31 @@ const registrationSchema = new mongoose.Schema(
             type: Date,
             default: Date.now,
         },
+        teamName: {
+            type: String,
+        },
+        teamSize: {
+            type: Number,
+            default: 1,
+        },
+        teamLeader: {
+            name: String,
+            email: String,
+            phone: String,
+            college: String,
+        },
+        teamMembers: [
+            {
+                name: String,
+                email: String,
+                verificationStatus: {
+                    type: String,
+                    enum: ['pending', 'verified'],
+                    default: 'pending',
+                },
+                verificationToken: String,
+            }
+        ],
     },
     {
         timestamps: true,

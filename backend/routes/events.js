@@ -94,6 +94,7 @@ router.post(
             body('price').notEmpty().withMessage('Price is required'),
             body('category').notEmpty().withMessage('Category is required'),
             body('eventType').isIn(['online', 'offline', 'hybrid']).withMessage('Invalid event type'),
+            body('teamSizeLimit').optional().isInt({ min: 1 }).withMessage('Team size limit must be at least 1'),
         ],
     ],
     async (req, res) => {
@@ -116,7 +117,9 @@ router.post(
                 category,
                 duration,
                 capacity,
+                capacity,
                 eventType,
+                teamSizeLimit: parseInt(req.body.teamSizeLimit) || 4,
                 organizer: req.user.id,  // Always set from authenticated user
             };
 
@@ -150,7 +153,7 @@ router.put('/:id', protect, authorize('organizer'), validateObjectId('id'), asyn
         }
 
         // Whitelist allowed update fields — prevents overwriting organizer, registrationCount, etc.
-        const allowedFields = ['title', 'date', 'image', 'description', 'location', 'price', 'category', 'duration', 'capacity', 'eventType'];
+        const allowedFields = ['title', 'date', 'image', 'description', 'location', 'price', 'category', 'duration', 'capacity', 'eventType', 'teamSizeLimit'];
         const updateData = {};
         for (const field of allowedFields) {
             if (req.body[field] !== undefined) {

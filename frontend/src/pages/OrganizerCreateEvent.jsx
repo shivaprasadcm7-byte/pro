@@ -20,6 +20,7 @@ const OrganizerCreateEvent = () => {
     description: "",
     eventType: "offline",
     duration: "",
+    teamSizeLimit: 4,
   });
 
   const [image, setImage] = useState(null);
@@ -87,6 +88,7 @@ const OrganizerCreateEvent = () => {
         capacity: formData.capacity,
         image: imageUrl,
         popularity: 50,
+        teamSizeLimit: formData.teamSizeLimit,
       };
 
       await eventService.createEvent(eventData);
@@ -242,6 +244,19 @@ const OrganizerCreateEvent = () => {
                       className="form-control"
                       value={formData.capacity}
                       onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Max Team Size</label>
+                    <input
+                      type="number"
+                      name="teamSizeLimit"
+                      placeholder="Default: 4"
+                      className="form-control"
+                      value={formData.teamSizeLimit}
+                      onChange={handleChange}
+                      min="1"
                     />
                   </div>
                 </div>

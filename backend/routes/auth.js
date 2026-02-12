@@ -56,6 +56,8 @@ router.post(
                 password,
                 role: 'attendee',
             });
+            console.log('✅ Generic User Created:', user);
+
 
             // Create token
             const token = generateToken(user._id);
@@ -199,6 +201,8 @@ router.post(
                 password,
                 role: 'attendee',
             });
+            console.log('✅ Student User Created:', user);
+
 
             // Create token
             const token = generateToken(user._id);
@@ -309,6 +313,8 @@ router.post(
                 password,
                 role: 'organizer',
             });
+            console.log('✅ Organizer User Created:', user);
+
 
             // Create token
             const token = generateToken(user._id);
