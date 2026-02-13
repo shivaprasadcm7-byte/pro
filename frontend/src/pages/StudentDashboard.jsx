@@ -65,6 +65,15 @@ const StudentDashboard = () => {
                     const res = await registrationService.getUserRegistrations(user._id);
                     if (res.success) {
                         setRegistrations(res.data);
+                        console.log('Fetched registrations:', res.data);
+                        // Log event dates for debugging
+                        res.data.forEach(reg => {
+                            if (reg.event) {
+                                const eventDate = new Date(reg.event.date);
+                                const isPast = eventDate < new Date();
+                                console.log(`Event: ${reg.event.title}, Date: ${reg.event.date}, isPast: ${isPast}`);
+                            }
+                        });
                     }
                 } catch (error) {
                     console.error("Error fetching registrations:", error);
@@ -191,32 +200,37 @@ const StudentDashboard = () => {
                         </div>
                         {registrations.length > 0 ? (
                             <div className="events-preview-grid">
-                                {registrations.map((reg) => {
-                                    const event = reg.event;
-                                    const isPast = new Date(event.date) < new Date();
-                                    return (
-                                        <div key={reg._id} className="event-preview-card">
-                                            <div className="event-preview-content">
-                                                <h3>{event.title}</h3>
-                                                <p>{new Date(event.date).toLocaleDateString()}</p>
-                                                <div className="event-status">
-                                                    <span className={`badge ${isPast ? 'badge-secondary' : 'badge-primary'}`}>
-                                                        {isPast ? 'Completed' : 'Upcoming'}
-                                                    </span>
+                                {registrations
+                                    .filter(reg => reg.event && reg.event._id) // Filter out null/deleted events
+                                    .map((reg) => {
+                                        const event = reg.event;
+                                        // Safely check if event date is in the past
+                                        const eventDate = event.date ? new Date(event.date) : null;
+                                        const isPast = eventDate && eventDate < new Date();
+
+                                        return (
+                                            <div key={reg._id} className="event-preview-card">
+                                                <div className="event-preview-content">
+                                                    <h3>{event.title || 'Untitled Event'}</h3>
+                                                    <p>{eventDate ? eventDate.toLocaleDateString() : 'Date TBA'}</p>
+                                                    <div className="event-status">
+                                                        <span className={`badge ${isPast ? 'badge-secondary' : 'badge-primary'}`}>
+                                                            {isPast ? 'Completed' : 'Upcoming'}
+                                                        </span>
+                                                    </div>
+                                                    {isPast && (
+                                                        <button
+                                                            className="btn btn-outline-primary btn-sm"
+                                                            style={{ marginTop: '10px' }}
+                                                            onClick={() => handleOpenFeedback(event)}
+                                                        >
+                                                            Give Feedback
+                                                        </button>
+                                                    )}
                                                 </div>
-                                                {isPast && (
-                                                    <button
-                                                        className="btn btn-outline-primary btn-sm"
-                                                        style={{ marginTop: '10px' }}
-                                                        onClick={() => handleOpenFeedback(event)}
-                                                    >
-                                                        Give Feedback
-                                                    </button>
-                                                )}
                                             </div>
-                                        </div>
-                                    );
-                                })}
+                                        );
+                                    })}
                             </div>
                         ) : (
                             <p>You haven't registered for any events yet.</p>

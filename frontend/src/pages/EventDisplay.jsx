@@ -5,6 +5,7 @@ import Header from "../components/layout/header";
 import Footer from "../components/layout/Footer";
 import eventService from "../services/eventService";
 import registrationService from "../services/registrationService";
+import feedbackService from "../services/feedbackService";
 import "./EventDisplay.css";
 
 const EventDisplay = () => {
@@ -16,6 +17,10 @@ const EventDisplay = () => {
     const [loading, setLoading] = useState(true);
     const [registering, setRegistering] = useState(false);
     const [error, setError] = useState("");
+    const [feedbacks, setFeedbacks] = useState([]);
+    const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+    const [feedbackData, setFeedbackData] = useState({ rating: 5, message: '' });
+    const [submittingFeedback, setSubmittingFeedback] = useState(false);
 
     // Fetch event data
     useEffect(() => {
@@ -60,6 +65,54 @@ const EventDisplay = () => {
             alert(err.message || "Failed to register for event");
         } finally {
             setRegistering(false);
+        }
+    };
+
+    // Fetch feedbacks
+    useEffect(() => {
+        const fetchFeedbacks = async () => {
+            try {
+                const response = await feedbackService.getEventFeedback(id);
+                if (response.success) {
+                    setFeedbacks(response.data || []);
+                }
+            } catch (err) {
+                console.error("Error fetching feedbacks:", err);
+            }
+        };
+        fetchFeedbacks();
+    }, [id]);
+
+    // Feedback handlers
+    const handleOpenFeedback = () => {
+        setFeedbackData({ rating: 5, message: '' });
+        setShowFeedbackModal(true);
+    };
+
+    const handleCloseFeedback = () => {
+        setShowFeedbackModal(false);
+    };
+
+    const handleSubmitFeedback = async (e) => {
+        e.preventDefault();
+        try {
+            setSubmittingFeedback(true);
+            await feedbackService.submitFeedback({
+                eventId: id,
+                rating: parseInt(feedbackData.rating),
+                message: feedbackData.message
+            });
+            alert("Feedback submitted successfully!");
+            handleCloseFeedback();
+            // Refresh feedbacks
+            const response = await feedbackService.getEventFeedback(id);
+            if (response.success) {
+                setFeedbacks(response.data || []);
+            }
+        } catch (error) {
+            alert(error.message || "Failed to submit feedback");
+        } finally {
+            setSubmittingFeedback(false);
         }
     };
 
@@ -223,7 +276,107 @@ const EventDisplay = () => {
                         </div>
                     </div>
                 </div>
+
+                {/* Feedback Section */}
+                <div className="feedback-section">
+                    <div className="container">
+                        <h2 className="feedback-title">📝 Event Feedback & Reviews</h2>
+
+                        {/* Show Give Feedback button if eligible */}
+                        {isAuthenticated && isRegistered && event && new Date(event.date) < new Date() && (
+                            <button
+                                className="btn btn-primary give-feedback-btn"
+                                onClick={handleOpenFeedback}
+                            >
+                                Give Feedback
+                            </button>
+                        )}
+
+                        {/* Feedback List */}
+                        <div className="feedbacks-list">
+                            {feedbacks.length > 0 ? (
+                                feedbacks.map((feedback) => (
+                                    <div key={feedback._id} className="feedback-card">
+                                        <div className="feedback-header">
+                                            <div className="feedback-user">
+                                                <div className="user-avatar">
+                                                    {feedback.user?.name?.charAt(0).toUpperCase() || 'U'}
+                                                </div>
+                                                <span className="user-name">{feedback.user?.name || 'Anonymous'}</span>
+                                            </div>
+                                            <div className="feedback-rating">
+                                                {[...Array(5)].map((_, i) => (
+                                                    <span key={i} className={i < feedback.rating ? 'star filled' : 'star'}>
+                                                        ⭐
+                                                    </span>
+                                                ))}
+                                                <span className="rating-text">({feedback.rating}/5)</span>
+                                            </div>
+                                        </div>
+                                        <p className="feedback-message">{feedback.message}</p>
+                                        <span className="feedback-date">
+                                            {new Date(feedback.createdAt).toLocaleDateString('en-US', {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric'
+                                            })}
+                                        </span>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="no-feedback">
+                                    <p>No feedback yet. Be the first to share your experience!</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            {/* Feedback Modal */}
+            {showFeedbackModal && (
+                <div className="modal-overlay" onClick={handleCloseFeedback}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <h2>Submit Feedback for {event?.title}</h2>
+                        <form onSubmit={handleSubmitFeedback}>
+                            <div className="form-group">
+                                <label>Rating (1-5)</label>
+                                <select
+                                    className="form-control"
+                                    value={feedbackData.rating}
+                                    onChange={(e) => setFeedbackData({ ...feedbackData, rating: e.target.value })}
+                                >
+                                    <option value="5">5 - Excellent</option>
+                                    <option value="4">4 - Very Good</option>
+                                    <option value="3">3 - Good</option>
+                                    <option value="2">2 - Fair</option>
+                                    <option value="1">1 - Poor</option>
+                                </select>
+                            </div>
+                            <div className="form-group">
+                                <label>Comments</label>
+                                <textarea
+                                    className="form-control"
+                                    rows="4"
+                                    value={feedbackData.message}
+                                    onChange={(e) => setFeedbackData({ ...feedbackData, message: e.target.value })}
+                                    required
+                                    placeholder="Share your experience..."
+                                />
+                            </div>
+                            <div className="modal-actions">
+                                <button type="button" className="btn btn-secondary" onClick={handleCloseFeedback}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn btn-primary" disabled={submittingFeedback}>
+                                    {submittingFeedback ? 'Submitting...' : 'Submit Feedback'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
             <Footer />
         </div>
     );

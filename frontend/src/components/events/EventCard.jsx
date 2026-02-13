@@ -17,6 +17,13 @@ const EventCard = ({ event, onClick, onSave, isSaved, isFeatured }) => {
   const eventType = getEventType();
   const typeLabel = eventType.charAt(0).toUpperCase() + eventType.slice(1);
 
+  // Check if event is completed (past date)
+  const isCompleted = () => {
+    if (!event.date) return false;
+    const eventDate = new Date(event.date);
+    return eventDate < new Date();
+  };
+
   // Format date
   const formatDate = (dateStr) => {
     if (!dateStr) return 'TBD';
@@ -33,6 +40,7 @@ const EventCard = ({ event, onClick, onSave, isSaved, isFeatured }) => {
       {/* Card Header with Icon */}
       <div className="event-card-header">
         {isFeatured && <span className="featured-badge">Featured</span>}
+        {isCompleted() && <span className="completed-badge">Completed</span>}
         <div className="event-card-icon">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />

@@ -50,6 +50,19 @@
     font-weight: 600;
 }
 
+.completed-badge {
+    position: absolute;
+    top: var(--spacing-md);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #6b7280;
+    color: white;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+}
+
 /* Card Content */
 .event-card-content {
     padding: var(--spacing-lg);

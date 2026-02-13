@@ -21,6 +21,8 @@ import OrganizerDashboard from "./pages/OrganizerDashboard";
 import EventRegistrationPage from "./pages/EventRegistrationPage";
 import NotificationPage from "./pages/NotificationPage";
 import VerificationPage from "./pages/VerificationPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 
 const App = () => {
@@ -49,6 +51,8 @@ const App = () => {
           <Route path="/event/:id/register" element={<EventRegistrationPage />} />
           <Route path="/notifications" element={<NotificationPage />} />
           <Route path="/verify-registration/:token" element={<VerificationPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

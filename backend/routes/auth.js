@@ -393,4 +393,141 @@ router.post(
     }
 );
 
+// @route   POST /api/auth/forgot-password
+// @desc    Request password reset
+// @access  Public
+router.post(
+    '/forgot-password',
+    [
+        body('email').isEmail().normalizeEmail().withMessage('Please include a valid email'),
+    ],
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { email } = req.body;
+
+        try {
+            const user = await User.findOne({ email });
+
+            // Always return success message for security (don't reveal if email exists)
+            if (!user) {
+                return res.status(200).json({
+                    success: true,
+                    message: 'If an account with that email exists, a password reset link has been sent.',
+                });
+            }
+
+            // Get reset token
+            const resetToken = user.getResetPasswordToken();
+
+            await user.save({ validateBeforeSave: false });
+
+            // Create reset URL
+            const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:5173'}/reset-password/${resetToken}`;
+
+            // Email message
+            const message = `You are receiving this email because you (or someone else) has requested a password reset for your account.\n\nPlease click on the following link to reset your password:\n\n${resetUrl}\n\nThis link will expire in 10 minutes.\n\nIf you did not request this, please ignore this email and your password will remain unchanged.`;
+
+            const html = `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <h2 style="color: #333;">Password Reset Request</h2>
+                    <p>You are receiving this email because you (or someone else) has requested a password reset for your account.</p>
+                    <p>Please click the button below to reset your password:</p>
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${resetUrl}" style="background-color: #6366f1; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a>
+                    </div>
+                    <p style="color: #666; font-size: 14px;">This link will expire in 10 minutes.</p>
+                    <p style="color: #666; font-size: 14px;">If you did not request this, please ignore this email and your password will remain unchanged.</p>
+                </div>
+            `;
+
+            try {
+                const sendEmail = require('../utils/sendEmail');
+                await sendEmail({
+                    email: user.email,
+                    subject: 'Password Reset Request - ProUp',
+                    message,
+                    html,
+                });
+
+                res.status(200).json({
+                    success: true,
+                    message: 'If an account with that email exists, a password reset link has been sent.',
+                });
+            } catch (err) {
+                console.error('Email send error:', err);
+                user.resetPasswordToken = undefined;
+                user.resetPasswordExpire = undefined;
+                await user.save({ validateBeforeSave: false });
+
+                return res.status(500).json({ message: 'Email could not be sent. Please try again later.' });
+            }
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ message: 'Server error' });
+        }
+    }
+);
+
+// @route   POST /api/auth/reset-password/:token
+// @desc    Reset password
+// @access  Public
+router.post(
+    '/reset-password/:token',
+    [
+        passwordValidation,
+    ],
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        try {
+            // Get hashed token
+            const crypto = require('crypto');
+            const resetPasswordToken = crypto
+                .createHash('sha256')
+                .update(req.params.token)
+                .digest('hex');
+
+            const user = await User.findOne({
+                resetPasswordToken,
+                resetPasswordExpire: { $gt: Date.now() },
+            });
+
+            if (!user) {
+                return res.status(400).json({ message: 'Invalid or expired reset token' });
+            }
+
+            // Set new password
+            user.password = req.body.password;
+            user.resetPasswordToken = undefined;
+            user.resetPasswordExpire = undefined;
+            await user.save();
+
+            // Create token for auto-login
+            const token = generateToken(user._id);
+
+            res.status(200).json({
+                success: true,
+                message: 'Password reset successful',
+                token,
+                user: {
+                    id: user._id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ message: 'Server error' });
+        }
+    }
+);
+
 module.exports = router;

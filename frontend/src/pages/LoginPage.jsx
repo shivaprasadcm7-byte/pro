@@ -91,7 +91,10 @@ const LoginPage = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="password">Password</label>
+              <div className="password-label-group" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label htmlFor="password">Password</label>
+                <Link to="/forgot-password" style={{ fontSize: '0.875rem', color: '#6366f1', textDecoration: 'none' }}>Forgot Password?</Link>
+              </div>
               <input
                 id="password"
                 type="password"

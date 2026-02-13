@@ -121,6 +121,30 @@ const authService = {
             throw error.response?.data || error;
         }
     },
+
+    // Request password reset
+    requestPasswordReset: async (email) => {
+        try {
+            const response = await api.post('/auth/forgot-password', { email });
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || error;
+        }
+    },
+
+    // Reset password
+    resetPassword: async (token, password) => {
+        try {
+            const response = await api.post(`/auth/reset-password/${token}`, { password });
+            if (response.data.token) {
+                localStorage.setItem('token', response.data.token);
+                localStorage.setItem('user', JSON.stringify(response.data.user));
+            }
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || error;
+        }
+    },
 };
 
 export default authService;
